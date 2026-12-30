@@ -37,6 +37,10 @@ function realFor(id){
 http.createServer((req,res)=>{
   const path=req.url.split("?")[0];
   fs.appendFileSync(process.env.HOME+"/go-proxy.log",req.method+" "+path+"\n");
+  if(req.method==="GET"&&path==="/"){
+    const txt=MODELS.map(m=>aliasFor(m).split("/")[0]+" = "+m.name).join("\n")+"\n";
+    res.writeHead(200,{"content-type":"text/plain"});res.end(txt);return;
+  }
   if(req.method==="GET"&&(path==="/v1/models"||path==="/models")){
     const data=MODELS.map(m=>({type:"model",id:aliasFor(m),display_name:m.name,created_at:"2026-01-01T00:00:00Z"}));
     const body=JSON.stringify({data:data,has_more:false,first_id:data.length?data[0].id:null,last_id:data.length?data[data.length-1].id:null});
